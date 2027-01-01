@@ -4,6 +4,7 @@ import type { APIBeatmap } from "../types/osuApiTypes";
 import type { User } from "./User";
 import { BeatmapApprovedState, BeatmapGenre, BeatmapLanguage, GameMode, UserRequestType } from "../types/enums";
 import { URLBuilder } from "../utils/URLBuilder";
+import { parseSqlDate } from "../utils/parseSqlDate";
 import { Beatmapset } from "./Beatmapset";
 
 export class Beatmap {
@@ -36,6 +37,8 @@ export class Beatmap {
     public readonly playcount: number;
     public readonly passcount: number;
     public readonly maxCombo: number | null;
+    public readonly storyboard: boolean;
+    public readonly video: boolean;
     constructor(public readonly client: Client, data: APIBeatmap) {
         this.id = data.beatmap_id;
         this.beatmapsetId = data.beatmapset_id;
@@ -59,13 +62,13 @@ export class Beatmap {
             slider: +data.count_slider,
             spinner: +data.count_spinner
         }
-        this.submitDate = new Date(data.submit_date);
+        this.submitDate = parseSqlDate(data.submit_date);
         if (!data.approved_date) {
             this.approvedDate = null;
         } else {
-            this.approvedDate = new Date(data.approved_date);
+            this.approvedDate = parseSqlDate(data.approved_date);
         }
-        this.lastUpdate = new Date(data.last_update);
+        this.lastUpdate = parseSqlDate(data.last_update);
         this.artist = data.artist;
         this.title = data.title;
         this.creator = data.creator;
@@ -86,6 +89,8 @@ export class Beatmap {
         } else {
             this.maxCombo = null;
         }
+        this.storyboard = !!+data.storyboard;
+        this.video = !!+data.video;
     }
 
     public beatmapsetURL() {

@@ -1,6 +1,7 @@
 import type { User } from './User';
 import type { APIUserEvent } from "../types/osuApiTypes";
 import type { Beatmap } from './Beatmap';
+import { parseSqlDate } from '../utils/parseSqlDate';
 
 export class UserEvent {
     public readonly user: User;
@@ -14,7 +15,7 @@ export class UserEvent {
         this.displayHtml = data.display_html;
         this.beatmapId = data.beatmap_id;
         this.beatmapsetId = data.beatmapset_id;
-        this.date = new Date(data.date);
+        this.date = parseSqlDate(data.date);
         this.epicfactor = +data.epicfactor;
     }
 
@@ -30,5 +31,11 @@ export class UserEvent {
     public async getBeatmapset() {
         const beatmap = await this.getBeatmap();
         return beatmap?.getBeatmapset();
+    }
+
+    /** Leaves out the user, which already contains this event. */
+    public toJSON() {
+        const { user, ...rest } = this;
+        return rest;
     }
 }

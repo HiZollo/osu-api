@@ -21,7 +21,8 @@ export abstract class BaseScore {
     public readonly perfect: boolean;
     public readonly enabledMods: ModsBitField;
     public readonly userId: string;
-    public readonly rank: ScoreRank;
+    /** null for match scores, where the API does not provide it. */
+    public readonly rank: ScoreRank | null;
     public readonly mode: GameMode;
     public readonly beatmapId: string;
     public readonly accuracy: number;
@@ -40,7 +41,7 @@ export abstract class BaseScore {
         this.perfect = !!+data.perfect;
         this.enabledMods = new ModsBitField(data.enabled_mods ?? 0n);
         this.userId = data.user_id;
-        this.rank = ScoreRank[data.rank];
+        this.rank = data.rank === '0' ? null : ScoreRank[data.rank];
         this.mode = other.mode ?? GameMode.Standard;
 
         if ('beatmap_id' in data) {
@@ -77,7 +78,8 @@ export abstract class BaseScore {
             beatmapId: this.beatmapId,
             mode: this.mode,
             user: this.userId,
-            type: UserRequestType.Id
+            type: UserRequestType.Id,
+            mods: this.enabledMods
         })
     }
 }

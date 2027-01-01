@@ -3,7 +3,8 @@ import type { APIUser } from "../types/osuApiTypes";
 import type { Client } from "../Client";
 import { UserEvent } from "./UserEvent";
 import { URLBuilder } from "../utils/URLBuilder";
-import { UserRequestType } from "../types/enums";
+import { parseSqlDate } from "../utils/parseSqlDate";
+import { GameMode, UserRequestType } from "../types/enums";
 
 export class User {
     public readonly client: Client;
@@ -20,6 +21,8 @@ export class User {
     public banner: string | null;
 
     // User Score
+    /** The mode these statistics are for. */
+    public readonly mode: GameMode;
     public readonly count300: number;
     public readonly count100: number;
     public readonly count50: number;
@@ -31,11 +34,12 @@ export class User {
     public readonly accuracy: number;
     public readonly scoreRankCount: UserScoreRankCount;
 
-    constructor(client: Client, data: APIUser) {
+    constructor(client: Client, data: APIUser, mode: GameMode = GameMode.Standard) {
         this.client = client;
+        this.mode = mode;
         this.id = data.user_id;
         this.username = data.username;
-        this.joinDate = new Date(data.join_date);
+        this.joinDate = parseSqlDate(data.join_date);
         this.count300 = +data.count300;
         this.count100 = +data.count100;
         this.count50 = +data.count50;
@@ -79,6 +83,7 @@ export class User {
         return this.client.users.getUserBest({
             user: this.id,
             type: UserRequestType.Id,
+            mode: this.mode,
             ...options
         });
 
@@ -88,6 +93,7 @@ export class User {
         return this.client.users.getUserRecent({
             user: this.id,
             type: UserRequestType.Id,
+            mode: this.mode,
             ...options
         });
     }

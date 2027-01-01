@@ -26,6 +26,8 @@ export class Beatmapset {
     public readonly rating: number;
     public readonly downloadUnavailable: boolean;
     public readonly audioUnavailable: boolean;
+    public readonly storyboard: boolean;
+    public readonly video: boolean;
     constructor(client: Client, data: Beatmap, maps: Array<Beatmap>) {
         this.client = client;
         this.beatmaps = maps;
@@ -47,6 +49,8 @@ export class Beatmapset {
         this.rating = data.rating;
         this.downloadUnavailable = data.downloadUnavailable;
         this.audioUnavailable = data.audioUnavailable;
+        this.storyboard = data.storyboard;
+        this.video = data.video;
     }
 
     public beatmapsetURL() {

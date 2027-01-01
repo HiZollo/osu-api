@@ -15,7 +15,7 @@ export class BeatmapManager extends BaseManager {
             u: options.user,
             type: options.type,
             m: options.mode,
-            a: options.showConverted,
+            a: options.showConverted ? 1 as const : undefined,
             h: options.hash,
             limit: options.limit,
             mods: ModsBitField.resolve(options.mods ?? 0)

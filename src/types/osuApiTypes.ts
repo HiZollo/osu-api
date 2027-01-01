@@ -68,6 +68,8 @@ export interface APIBeatmap {
     playcount: string;
     passcount: string;
     max_combo: string | null;
+    storyboard: '0' | '1';
+    video: '0' | '1';
     diff_aim: string | null;
     diff_speed: string | null;
     difficultyrating: string | null;
@@ -85,7 +87,8 @@ export interface APIBasicScore {
     perfect: '0' | '1';
     enabled_mods: string | null;
     user_id: string;
-    rank: keyof typeof ScoreRank;
+    /** Always '0' in match scores, where the API does not use it. */
+    rank: keyof typeof ScoreRank | '0';
 }
 
 export interface APIUserRecentPlayedScore extends APIBasicScore {
@@ -95,7 +98,7 @@ export interface APIUserRecentPlayedScore extends APIBasicScore {
 
 export interface APIUserBestPerformanceScore extends APIUserRecentPlayedScore {
     score_id: string;
-    pp: string;
+    pp: string | null;
     replay_available: '0' | '1';
 }
 
@@ -103,7 +106,7 @@ export interface APIBeatmapScore extends APIBasicScore {
     date: string;
     score_id: string;
     username: string;
-    pp: string;
+    pp: string | null;
     replay_available: '0' | '1';
 }
 
@@ -123,7 +126,7 @@ export interface APIMatchData {
 export interface APIMatchGameData {
     game_id: string;
     start_time: string;
-    end_time: string;
+    end_time: string | null;
     beatmap_id: string;
     play_mode: '0' | '1' | '2' | '3';
     match_type: string;

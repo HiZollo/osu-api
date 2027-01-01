@@ -1,10 +1,13 @@
 import type { Client } from "../Client";
+import type { ScoreRank } from "../types/enums";
 import type { BeatmapScoreOtherInfo } from "../types/interfaces";
 import type { APIBeatmapScore, APIUserBestPerformanceScore, APIUserRecentPlayedScore } from "../types/osuApiTypes";
 import { URLBuilder } from "../utils/URLBuilder";
+import { parseSqlDate } from "../utils/parseSqlDate";
 import { BaseScore } from "./BaseScore";
 
 export class BeatmapScore extends BaseScore {
+    declare public readonly rank: ScoreRank;
     public readonly date: Date;
     public readonly scoreId: string | null = null;
     public readonly username: string | null = null;
@@ -22,7 +25,7 @@ export class BeatmapScore extends BaseScore {
     ) {
         super(client, data, other);
 
-        this.date = new Date(data.date);
+        this.date = parseSqlDate(data.date);
         
         if ('score_id' in data) {
             this.scoreId = data.score_id;
@@ -33,7 +36,7 @@ export class BeatmapScore extends BaseScore {
         }
 
         if ('pp' in data) {
-            this.pp = +data.pp;
+            this.pp = data.pp === null ? null : +data.pp;
         }
 
         if ('replay_available' in data) {
@@ -44,6 +47,11 @@ export class BeatmapScore extends BaseScore {
     public scoreURL() {
         if (!this.scoreId) return null;
         return URLBuilder.scoreURL(this.mode, this.scoreId);
+    }
+
+    public override getReplay() {
+        if (!this.scoreId) return super.getReplay();
+        return this.client.replays.getReplay({ scoreId: this.scoreId, mode: this.mode });
     }
 
 }

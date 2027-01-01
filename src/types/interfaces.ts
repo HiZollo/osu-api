@@ -75,7 +75,7 @@ export interface APIGetBeatmapsRequestOptions extends OsuApiRequestOptions {
     u?: string;
     type?: UserRequestType;
     m?: GameMode;
-    a?: boolean;
+    a?: 0 | 1;
     h?: string
     limit?: number;
     mods?: bigint;
