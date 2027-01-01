@@ -53,13 +53,14 @@ export class ModsBitField {
     }
 
     public toArray() {
-        return Object.keys(ModsBitField.Flags).filter(bit => this.has(bit));
+        return Object.keys(ModsBitField.Flags).filter(bit => bit === 'None' ? this.isNone() : this.has(bit));
     }
 
     public serialize() {
+        const mods = this.toArray();
         const serialized: { [key: string]: boolean } = {};
-        for (const [flag, bit] of Object.entries(ModsBitField.Flags)) {
-            serialized[flag as keyof typeof ModsBitField.Flags] = this.has(bit);
+        for (const flag of Object.keys(ModsBitField.Flags)) {
+            serialized[flag] = mods.includes(flag);
         }
         return serialized;
     }
@@ -70,6 +71,11 @@ export class ModsBitField {
 
     public valueOf() {
         return this.bitfield;
+    }
+
+    /** JSON has no bigint. */
+    public toJSON() {
+        return Number(this.bitfield);
     }
 
     public static resolve(bit: ModsResolvable): bigint {
