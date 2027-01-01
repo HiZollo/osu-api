@@ -33,7 +33,11 @@ export class MatchGame {
         this.scoringType = +data.scoring_type;
         this.teamType = +data.team_type;
         this.mods = new ModsBitField(data.mods);
-        this.scores = data.scores.map(score => new MatchScore(this.client, score, {
+        // Mods forced on the whole game are not repeated in each score.
+        this.scores = data.scores.map(score => new MatchScore(this.client, {
+            ...score,
+            enabled_mods: new ModsBitField([data.mods, score.enabled_mods ?? 0n]).bitfield.toString()
+        }, {
             mode: +data.play_mode,
             mapId: data.beatmap_id
         }));

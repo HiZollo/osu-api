@@ -98,6 +98,26 @@ test('match games', async () => {
     assert.equal(await osu.matches.getMatch({ matchId: '1' }), null);
 });
 
+test('match scores include the mods of the game', async () => {
+    const [game] = match.games;
+    const [score] = game.scores;
+    const scoreV2 = { ...score, count300: '1', countgeki: '1' };
+    mockFetch({
+        ...match,
+        games: [
+            { ...game, mods: '64', scores: [score, { ...score, enabled_mods: '8' }] },
+            { ...game, mods: '536870912', play_mode: '3', scores: [scoreV2] }
+        ]
+    });
+    const { games: [doubleTime, mania] } = await osu.matches.getMatch({ matchId: '1' });
+    assert.deepEqual(doubleTime.scores.map(s => s.enabledMods.toArray()), [['DoubleTime'], ['Hidden', 'DoubleTime']]);
+    assert.equal(mania.scores[0].accuracy, 605 / 610);
+
+    const urls = mockFetch({ content: 'aGk=', encoding: 'base64' });
+    await doubleTime.scores[0].getReplay();
+    assert.equal(urls[0].searchParams.get('mods'), '64');
+});
+
 test('scores keep a missing pp as null', async () => {
     mockFetch([best, { ...best, pp: '1.5' }]);
     const scores = await osu.users.getUserBest({ user: 'x' });
