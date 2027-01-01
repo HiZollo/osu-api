@@ -1,4 +1,5 @@
 export * from './src/Client';
+export { OsuAPIError } from './src/shared/http';
 
 export * from './src/managers/BaseManager';
 export * from './src/managers/UserManager';

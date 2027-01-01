@@ -1,6 +1,6 @@
 import type { APIGetUserBestRequestOptions, APIGetUserRecentRequestOptions, APIGetUserRequestOptions, FetchUserBannerOptions, GetUserBestRequestOptions, GetUserRecentRequestOptions, GetUserRequestOptions } from "../types/interfaces";
 import type { APIUser, APIUserBestPerformanceScore, APIUserRecentPlayedScore } from "../types/osuApiTypes";
-import request from 'superagent';
+import { fetchText } from "../shared/http";
 import { URLBuilder } from "../utils/URLBuilder";
 import { BeatmapScore } from "../structures/BeatmapScore";
 import { User } from "../structures/User";
@@ -21,20 +21,20 @@ export class UserManager extends BaseManager {
             queries
         }) as Array<APIUser>;
 
-        return res.map(v => new User(this.client, v));
+        return res.map(v => new User(this.client, v, options.gameMode));
     }
 
     public async fetchBanner({ id }: FetchUserBannerOptions) {
-        const context = await request.get(`https://osu.ppy.sh/users/${id}`);
+        const html = await fetchText(`users/${id}`);
         const banner_regex = new RegExp(`https:\\\\\\/\\\\\\/assets\\.ppy\\.sh\\\\\\/user-profile-covers\\\\\\\/${id}\\\\\\/(?<hash>[0-9a-z]*?)\\.(?<ext>.*?)&`, 'gm');
-        const banner = banner_regex.exec(context.text);
+        const banner = banner_regex.exec(html);
 
         if (banner) {
             const url = URLBuilder.banner(id, banner?.groups?.hash!, banner?.groups?.ext!);
             return url;
         }
         const default_banner_regex = new RegExp('https:\\\\\\/\\\\\\/osu\\.ppy\\.sh\\\\\\/images\\\\\\/headers\\\\\\/profile-covers\\\\\\/c(?<id>\\d)\\.(?<ext>.*?)&', 'gm');
-        const defaultBanner = default_banner_regex.exec(context.text);
+        const defaultBanner = default_banner_regex.exec(html);
         const url = URLBuilder.defaultBanner(defaultBanner?.groups?.id!, defaultBanner?.groups?.ext!);
         return url;
     }

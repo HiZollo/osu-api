@@ -12,6 +12,7 @@ This library is a node.js wrapper of [osu!api](https://osu.ppy.sh/wiki/en/osu!ap
 You can look up the documentation [here](https://hizollo.github.io/osu-api).
 
 ## Installation
+Requires Node.js 18 or later. There are no runtime dependencies.
 ```
 npm install @hizollo/osu-api
 yarn add @hizollo/osu-api
@@ -34,7 +35,7 @@ const osu = new Client({
 ```
 Get a user's data:
 ```ts
-const user = await osu.users.getUser({ 
+const [user] = await osu.users.getUser({ 
     user: 'Cookiezi'
 })
 ```

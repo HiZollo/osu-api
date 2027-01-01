@@ -7,7 +7,7 @@ export default defineConfig({
   format: ['esm', 'cjs'],
   minify: false,
   sourcemap: true,
-  target: 'es2021',
+  target: 'es2022',
   deps: {
     neverBundle: true
   }
